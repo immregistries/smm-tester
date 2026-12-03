@@ -116,7 +116,8 @@ public final class SmmNavigation {
     add("/wsdl", "CDC WSDL Test Server", Area.TOOLS, false);
     add("/CatchServlet", "Message Catcher", Area.TOOLS, false);
     
-    add("/SchoolRosterServlet", "Upload School Roster", Area.SCHOOL_ROSTER, true);
+    add("/SchoolRosterServlet", "Scan and Upload", Area.SCHOOL_ROSTER, true);
+    add("/SchoolRosterHistoryServlet", "History", Area.SCHOOL_ROSTER, true);
     
     add("/smm", "Message Mover", Area.ADMIN, true);
   }

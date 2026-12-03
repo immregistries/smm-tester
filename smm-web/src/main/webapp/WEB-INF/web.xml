@@ -221,6 +221,10 @@
     <servlet-class>org.immregistries.smm.roster.SchoolRosterServlet</servlet-class>
   </servlet>
   <servlet>
+    <servlet-name>SchoolRosterHistoryServlet</servlet-name>
+    <servlet-class>org.immregistries.smm.roster.SchoolRosterHistoryServlet</servlet-class>
+  </servlet>
+  <servlet>
     <servlet-name>ValidateMessageServlet</servlet-name>
     <servlet-class>org.immregistries.smm.web.validation.ValidateMessageServlet</servlet-class>
   </servlet>
@@ -328,6 +332,10 @@
   <servlet-mapping>
     <servlet-name>SchoolRosterServlet</servlet-name>
     <url-pattern>/SchoolRosterServlet</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SchoolRosterHistoryServlet</servlet-name>
+    <url-pattern>/SchoolRosterHistoryServlet</url-pattern>
   </servlet-mapping>
   <servlet-mapping>
     <servlet-name>ValidateMessageServlet</servlet-name>

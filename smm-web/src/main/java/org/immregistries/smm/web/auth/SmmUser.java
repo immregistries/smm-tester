@@ -2,6 +2,7 @@ package org.immregistries.smm.web.auth;
 
 import java.io.Serializable;
 import org.immregistries.smm.mover.SendData;
+import org.immregistries.smm.roster.hl7.SchoolRosterHL7Generator.MessageProfile;
 import org.immregistries.smm.tester.connectors.Connector;
 import org.immregistries.smm.workspace.Workspace;
 
@@ -20,6 +21,7 @@ public class SmmUser implements Serializable {
   
   private boolean schoolRosterScanning = false;
   private Connector schoolRosterScanningConnector = null;
+  private MessageProfile schoolRosterScanningMessageProfile = MessageProfile.COMPATIBLE_BASELINE;
 
   public SmmUser(AuthenticatedIdentity identity, Workspace workspace, boolean admin) {
     this.identity = identity;
@@ -91,5 +93,13 @@ public class SmmUser implements Serializable {
   
   public void setSchoolRosterScanningConnector(Connector schoolRosterScanningConnector) {
     this.schoolRosterScanningConnector = schoolRosterScanningConnector;
+  }
+  
+  public MessageProfile getSchoolRosterScanningMessageProfile() {
+    return schoolRosterScanningMessageProfile;
+  }
+  
+  public void setSchoolRosterScanningMessageProfile(MessageProfile schoolRosterScanningMessageProfile) {
+    this.schoolRosterScanningMessageProfile = schoolRosterScanningMessageProfile;
   }
 }

@@ -1,10 +1,12 @@
 package org.immregistries.smm.roster.model;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-public class StudentLoad {
-
+public class StudentLoad implements Serializable {
+  private static final long serialVersionUID = -2059267387931320577L;
+  
   private Student student;
   private String vxu;
   private String ack;

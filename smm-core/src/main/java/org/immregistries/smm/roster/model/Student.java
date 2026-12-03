@@ -1,9 +1,11 @@
 package org.immregistries.smm.roster.model;
 
+import java.io.Serializable;
 import java.util.Objects;
 
-public class Student {
-
+public class Student implements Serializable {
+  private static final long serialVersionUID = 6514984100507741950L;
+  
   private String id;
   private String firstName;
   private String middleName;

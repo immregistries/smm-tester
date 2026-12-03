@@ -35,6 +35,9 @@ public class SchoolRosterLogger {
           .filter(StudentLoad::isAckPositive)
           .count())
         .append('\n');
+      sb.append("HL7 Message Profile: ")
+        .append(details.getMessageProfile())
+        .append('\n');
       sb.append('\n');
       
       sb.append("overallErrors:\n");
