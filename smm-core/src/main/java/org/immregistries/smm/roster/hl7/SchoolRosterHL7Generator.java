@@ -41,6 +41,11 @@ RXA|0|1|20261026||998^No vaccine administered^CVX|999||||||||||||||NA|A
       this.includesStudentIdentifier = includesStudentIdentifier;
     }
     
+    @Override
+    public String toString() {
+      return getFriendly();
+    }
+    
     public String getFriendly() {
       return friendly;
     }

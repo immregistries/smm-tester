@@ -1,5 +1,6 @@
 package org.immregistries.smm.roster.model;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,20 +8,27 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 import org.apache.commons.lang3.StringUtils;
+import org.immregistries.smm.roster.hl7.SchoolRosterHL7Generator.MessageProfile;
 
-public class LoadDetails {
+public class LoadDetails implements Serializable {
+  private static final long serialVersionUID = -2232928199893177451L;
   
   private String user;
   private String filename;
   private LocalDateTime startTime;
   private LocalDateTime endTime;
+  private MessageProfile messageProfile;
+  private String connectionLabel;
+  private String connectionUrl;
   
   private List<Student> students = new ArrayList<>();
   private Map<Integer, LineDetails> fileLoadDetails = new TreeMap<>();
   private Map<Integer, LineDetails> hl7Details = new TreeMap<>();
   private List<String> overallErrors = new ArrayList<>();
   private List<StudentLoad> studentLoads = new ArrayList<>();
-  private LogDetails logDetails = new LogDetails();
+  
+  // for serialization
+  public LoadDetails() {}
   
   public LoadDetails(String user) {
     this.user = user;
@@ -140,11 +148,27 @@ public class LoadDetails {
     this.hl7Details = hl7Details;
   }
   
-  public LogDetails getLogDetails() {
-    return logDetails;
+  public MessageProfile getMessageProfile() {
+    return messageProfile;
   }
   
-  public void setLogDetails(LogDetails logDetails) {
-    this.logDetails = logDetails;
+  public void setMessageProfile(MessageProfile messageProfile) {
+    this.messageProfile = messageProfile;
+  }
+  
+  public String getConnectionLabel() {
+    return connectionLabel;
+  }
+  
+  public void setConnectionLabel(String connectionLabel) {
+    this.connectionLabel = connectionLabel;
+  }
+  
+  public String getConnectionUrl() {
+    return connectionUrl;
+  }
+  
+  public void setConnectionUrl(String connectionUrl) {
+    this.connectionUrl = connectionUrl;
   }
 }

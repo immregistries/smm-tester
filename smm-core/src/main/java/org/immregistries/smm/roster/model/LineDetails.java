@@ -1,11 +1,13 @@
 package org.immregistries.smm.roster.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
 
-public class LineDetails {
+public class LineDetails implements Serializable {
+  private static final long serialVersionUID = -832237763504444637L;
   
   private boolean error;
   private List<String> messages;

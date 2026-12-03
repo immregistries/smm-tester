@@ -168,3 +168,46 @@
 .smm-link-list li + li {
   margin-top: var(--aira-space-1);
 }
+
+/* Accordion panel with a clickable header */
+.smm-accordion-panel > .aira-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aira-space-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.smm-accordion-panel > .aira-panel__header h2 {
+  margin: 0;
+}
+
+.smm-accordion-panel > .aira-panel__header::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.smm-accordion-panel.is-open > .aira-panel__header::after {
+  content: "−";
+}
+
+.smm-accordion-panel > .aira-panel__body {
+  display: none;
+}
+
+.smm-accordion-panel.is-open > .aira-panel__body {
+  display: block;
+}
+
+.smm-accordion-panel > .aira-panel__header:focus-visible {
+  outline: 2px solid var(--aira-focus);
+  outline-offset: 2px;
+}
+
+.smm-accordion-panel > .aira-panel__body > .aira-button {
+  margin-top: var(--aira-space-3);
+}

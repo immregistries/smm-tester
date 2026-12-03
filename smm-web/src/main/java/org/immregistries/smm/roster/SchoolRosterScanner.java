@@ -8,8 +8,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
-import org.immregistries.smm.roster.hl7.SchoolRosterHL7Generator.MessageProfile;
-import org.immregistries.smm.roster.model.LoadDetails;
 import org.immregistries.smm.web.auth.SmmUser;
 
 public class SchoolRosterScanner extends Thread {
@@ -125,17 +123,10 @@ public class SchoolRosterScanner extends Thread {
                 user.getUsername(),
                 user.getSchoolRosterScanningConnector(),
                 user.getWorkspace(),
-                MessageProfile.PROPOSED_WITH_GRADE);
+                user.getSchoolRosterScanningMessageProfile());
             
             try {
-              LoadDetails details = fileHandler.handle(Files.newInputStream(path), path.getFileName().toString());
-            } catch (IOException e) {
-              // TODO Auto-generated catch block
-              e.printStackTrace();
-            }
-            
-            try {
-              Files.delete(path);
+              fileHandler.handleScannedFile(path);
             } catch (IOException e) {
               // TODO Auto-generated catch block
               e.printStackTrace();

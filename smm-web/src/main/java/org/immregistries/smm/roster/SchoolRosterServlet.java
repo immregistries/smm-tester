@@ -29,6 +29,8 @@ public class SchoolRosterServlet extends ClientServlet {
   
   private static final String PARAM_FILE = "file";
   private static final String PARAM_MESSAGE_PROFILE = "messageProfile";
+  private static final String PARAM_WORKSPACE_SCANNING = "enableWorkspaceScanning";
+  private static final String PARAM_CONNECTION_ID = "connectionId";
   private static final String ATTRIBUTE_LOAD_DETAILS = "loadDetails";
   
   protected void processRequest(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -63,21 +65,36 @@ public class SchoolRosterServlet extends ClientServlet {
         """
           <div class="aira-stack">
             <section class="aira-panel">
+              <div class="aira-panel__header">
+                <h2 class="aira-panel__title">
+                  Workspace Scanning
+                </h2>
+              </div>
               <div class="aira-panel__body">
                 <form class="aira-form" method="post">
+                  <div class="aira-field">
+                    <label for="messageProfile">
+                      Message profile:
+                    </label>
+                    <select id="messageProfile" name="PARAM_MESSAGE_PROFILE">
+                      MESSAGE_PROFILE_OPTIONS
+                    </select>
+                  </div>
                   <div class="aira-field">
                     <label class="aira-checkbox">
                       <input
                         type="checkbox"
-                        name="enableWorkspaceScanning"
+                        name="PARAM_WORKSPACE_SCANNING"
                         value="true"
                         CHECKED
                         onchange="this.form.submit()" />
                       <span>Enable Workspace Scanning</span>
                     </label>
-                    SCANNING_HELP
+                    <p class="aira-field-help">
+                      Place compatible roster files in your workspace's <code>school-roster</code> directory.
+                    </p>
                   </div>
-                  <input type="hidden" name="connectionId" value="1" />
+                  <input type="hidden" name="PARAM_CONNECTION_ID" value="1" />
                   <input type="hidden" name="formType" value="workspaceScanning" />
                 </form>
               </div>
@@ -85,13 +102,21 @@ public class SchoolRosterServlet extends ClientServlet {
           </div>
         """
           .replace("CHECKED", enableWorkspaceScanning ? " checked" : "")
-          .replace("SCANNING_HELP", "<p class=\"aira-field-help\">Place compatible roster files in your workspace's <code>school-roster</code> directory.</p>"));
+          .replace("PARAM_WORKSPACE_SCANNING", PARAM_WORKSPACE_SCANNING)
+          .replace("PARAM_MESSAGE_PROFILE", PARAM_MESSAGE_PROFILE)
+          .replace("MESSAGE_PROFILE_OPTIONS", getMessageProfileOptions(request))
+          .replace("PARAM_CONNECTION_ID", PARAM_CONNECTION_ID));
       }
 
       out.println(
       """
         <div class="aira-stack">
           <section class="aira-panel">
+            <div class="aira-panel__header">
+              <h2 class="aira-panel__title">
+                Manual Upload
+              </h2>
+            </div>
             <div class="aira-panel__body">
               <form class="aira-form" method="post" enctype="multipart/form-data">
                 <div class="aira-field">
@@ -102,16 +127,18 @@ public class SchoolRosterServlet extends ClientServlet {
         """
           <span class="aira-label">Connection</span>
           <span>CONNECTOR_LABEL</span>
-          <input type="hidden" name="connectionId" value="1" />
+          <input type="hidden" name="PARAM_CONNECTION_ID" value="1" />
         """
-          .replace("CONNECTOR_LABEL", escapeHtml(connectors.get(0).getLabelDisplay())));
+          .replace("CONNECTOR_LABEL", escapeHtml(connectors.get(0).getLabelDisplay()))
+          .replace("PARAM_CONNECTION_ID", PARAM_CONNECTION_ID));
       } else {
         out.println(
         """
-          <label for="connectionId">Connection</label>
-          <select class="aira-select smm-select-auto" id="connectionId" name="connectionId">
+          <label for="PARAM_CONNECTION_ID">Connection</label>
+          <select class="aira-select smm-select-auto" id="PARAM_CONNECTION_ID" name="PARAM_CONNECTION_ID">
           <option value="">select</option>
-        """);
+        """
+          .replace("PARAM_CONNECTION_ID", PARAM_CONNECTION_ID));
         
         int i = 0;
         for (Connector connector : connectors) {
@@ -168,16 +195,7 @@ public class SchoolRosterServlet extends ClientServlet {
       """
         .replace("PARAM_FILE", PARAM_FILE)
         .replace("PARAM_MESSAGE_PROFILE", PARAM_MESSAGE_PROFILE)
-        .replace(
-          "MESSAGE_PROFILE_OPTIONS",
-          Arrays.stream(MessageProfile.values())
-            .map(profile ->
-              "<option value=\"" + profile.name() + "\""
-              + (profile.name().equals(request.getParameter(PARAM_MESSAGE_PROFILE)) ? " selected" : "")
-              + ">"
-              + profile.getFriendly()
-              + "</option>")
-            .collect(Collectors.joining())));
+        .replace("MESSAGE_PROFILE_OPTIONS", getMessageProfileOptions(request)));
       
       LoadDetails details = (LoadDetails) request.getAttribute(ATTRIBUTE_LOAD_DETAILS);
       if (details != null) {
@@ -251,17 +269,19 @@ public class SchoolRosterServlet extends ClientServlet {
     if ("workspaceScanning".equals(formType)) {
       SmmUser user = SmmSession.getUser(request);
       
-      if (user != null && StringUtils.isNotBlank(request.getParameter("connectionId"))) {
+      if (user != null && StringUtils.isNotBlank(request.getParameter(PARAM_CONNECTION_ID))) {
         try {
-          int connectionId = Integer.parseInt(request.getParameter("connectionId"));
+          int connectionId = Integer.parseInt(request.getParameter(PARAM_CONNECTION_ID));
           
-          boolean enabled = Boolean.parseBoolean(request.getParameter("enableWorkspaceScanning"));
+          boolean enabled = Boolean.parseBoolean(request.getParameter(PARAM_WORKSPACE_SCANNING));
           user.setSchoolRosterScanning(enabled);
           
           if (enabled) {
             SchoolRosterFileHandler.createSchoolRosterDirectory(user.getWorkspace());
             user.setSchoolRosterScanningConnector(
               getConnector(connectionId, request.getSession(true)));
+            user.setSchoolRosterScanningMessageProfile(
+              MessageProfile.valueOf(request.getParameter(PARAM_MESSAGE_PROFILE)));
           }
           
           SchoolRosterScanner scanner = SchoolRosterScanner.getOrCreate(user);
@@ -292,7 +312,7 @@ public class SchoolRosterServlet extends ClientServlet {
     HttpSession session = request.getSession(true);
     String username = (String) session.getAttribute("username");
     
-    if (StringUtils.isBlank(request.getParameter("connectionId"))) {
+    if (StringUtils.isBlank(request.getParameter(PARAM_CONNECTION_ID))) {
       LoadDetails details = new LoadDetails(username);
       details.addOverallError("Please select a Connection.");
       request.setAttribute(ATTRIBUTE_LOAD_DETAILS, details);
@@ -320,14 +340,14 @@ public class SchoolRosterServlet extends ClientServlet {
       new SchoolRosterFileHandler(
         username,
         getConnector(
-          Integer.parseInt(request.getParameter("connectionId")),
+          Integer.parseInt(request.getParameter(PARAM_CONNECTION_ID)),
           session),
         workspace,
         profile);
     
     Part file = request.getPart(PARAM_FILE);
     String filename = getSubmittedFileName(file);
-    LoadDetails details = fileHandler.handle(file.getInputStream(), filename);
+    LoadDetails details = fileHandler.handleUploadedFile(file.getInputStream(), filename);
     
     request.setAttribute(ATTRIBUTE_LOAD_DETAILS, details);
   }
@@ -356,14 +376,25 @@ public class SchoolRosterServlet extends ClientServlet {
     if (connectors.size() == 1) {
       return 1;
     } else {
-      if (StringUtils.isNotBlank(request.getParameter("connectionId"))) {
-        return Integer.parseInt(request.getParameter("connectionId"));
-      } else if (session.getAttribute("connectionId") != null) {
-        return (Integer) session.getAttribute("connectionId");
+      if (StringUtils.isNotBlank(request.getParameter(PARAM_CONNECTION_ID))) {
+        return Integer.parseInt(request.getParameter(PARAM_CONNECTION_ID));
+      } else if (session.getAttribute(PARAM_CONNECTION_ID) != null) {
+        return (Integer) session.getAttribute(PARAM_CONNECTION_ID);
       }
     }
     
     return 0;
+  }
+  
+  private String getMessageProfileOptions(HttpServletRequest request) {
+    return Arrays.stream(MessageProfile.values())
+      .map(profile ->
+        "<option value=\"" + profile.name() + "\""
+        + (profile.name().equals(request.getParameter(PARAM_MESSAGE_PROFILE)) ? " selected" : "")
+        + ">"
+        + profile.getFriendly()
+        + "</option>")
+      .collect(Collectors.joining());
   }
   
   private static Connector getConnector(int id, HttpSession session) {

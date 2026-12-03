@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -23,13 +24,25 @@ import org.immregistries.smm.roster.model.StudentLoad;
 import org.immregistries.smm.tester.connectors.Connector;
 import org.immregistries.smm.tester.manager.HL7Reader;
 import org.immregistries.smm.workspace.Workspace;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 public class SchoolRosterFileHandler {
   
-  private String username;
-  private Connector connector;
-  private Workspace workspace;
-  private MessageProfile profile;
+  public static final String JSON_DETAILS = "details.json";
+  
+  private static final ObjectMapper JSON_MAPPER = new ObjectMapper()
+      .registerModule(new JavaTimeModule())
+      .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+      .enable(SerializationFeature.INDENT_OUTPUT);
+  
+  public static final String DIRECTORY_SEPARATOR = "-";
+  
+  private final String username;
+  private final Connector connector;
+  private final Workspace workspace;
+  private final MessageProfile profile;
   
   public SchoolRosterFileHandler(
       String username,
@@ -43,7 +56,44 @@ public class SchoolRosterFileHandler {
     this.profile = profile;
   }
   
-  public LoadDetails handle(InputStream inputStream, String filename) throws IOException {
+  /**
+   * copies the file to unique dir, deletes original file
+   * loads the copy, sends the HL7, and returns details on the entire process
+   */
+  public LoadDetails handleScannedFile(Path path) throws IOException {
+    String filename = path.getFileName().toString();
+    Path rosterDir = createUniqueRosterDirectory(filename, workspace);
+    
+    // copy scanned file to new unique directory
+    byte[] rosterBytes = Files.newInputStream(path).readAllBytes();
+    Path targetFile = rosterDir.resolve(filename);
+    try (var out = Files.newOutputStream(targetFile)) {
+      out.write(rosterBytes);
+    }
+    
+    // delete the scanned file
+    Files.delete(path);
+    
+    return handle(Files.newInputStream(targetFile), filename, rosterDir);
+  }
+  
+  /**
+   * loads the file, sends the HL7, and returns details on the entire process
+   */
+  public LoadDetails handleUploadedFile(InputStream inputStream, String filename) throws IOException {
+    Path rosterDir = createUniqueRosterDirectory(filename, workspace);
+    
+    // copy uploaded file to new unique directory
+    byte[] rosterBytes = inputStream.readAllBytes();
+    Path targetFile = rosterDir.resolve(filename);
+    try (var out = Files.newOutputStream(targetFile)) {
+      out.write(rosterBytes);
+    }
+    
+    return handle(Files.newInputStream(targetFile), filename, rosterDir);
+  }
+  
+  private LoadDetails handle(InputStream inputStream, String filename, Path rosterDir) throws IOException {
     LoadDetails details = new LoadDetails(username);
     
     if (connector == null) {
@@ -62,6 +112,9 @@ public class SchoolRosterFileHandler {
     }
     
     details.setFilename(filename);
+    details.setMessageProfile(profile);
+    details.setConnectionLabel(connector.getLabel());
+    details.setConnectionUrl(connector.getUrl());
     
     byte[] rosterBytes = inputStream.readAllBytes();
     try (InputStream rosterStream = new ByteArrayInputStream(rosterBytes)) {
@@ -75,13 +128,15 @@ public class SchoolRosterFileHandler {
     
     details.setEndTime(LocalDateTime.now());
     
-    Path rosterDir = createUniqueRosterDirectory(rosterBytes, filename, workspace);
-    
     if (rosterDir != null) {
-      details.getLogDetails().setLogDirectory(rosterDir);
-      details.getLogDetails().setOutputLog(SchoolRosterLogger.writeOutputLog(rosterDir, details));
-      details.getLogDetails().setHl7VxuLog(SchoolRosterLogger.writeHL7Log(rosterDir, details, true));
-      details.getLogDetails().setHl7AckLog(SchoolRosterLogger.writeHL7Log(rosterDir, details, false));
+      SchoolRosterLogger.writeOutputLog(rosterDir, details);
+      SchoolRosterLogger.writeHL7Log(rosterDir, details, true);
+      SchoolRosterLogger.writeHL7Log(rosterDir, details, false);
+      
+      Path detailsFile = rosterDir.resolve(JSON_DETAILS);
+      try (var writer = Files.newBufferedWriter(detailsFile, StandardCharsets.UTF_8)) {
+        JSON_MAPPER.writeValue(writer, details);
+      }
     }
     
     return details;
@@ -129,10 +184,7 @@ public class SchoolRosterFileHandler {
     details.getHl7Details().put(student.getLoadLine(), lineDetails);
   }
   
-  private Path createUniqueRosterDirectory(
-      byte[] rosterBytes,
-      String filename,
-      Workspace workspace) throws IOException {
+  private Path createUniqueRosterDirectory(String filename, Workspace workspace) throws IOException {
     
     if (workspace == null) {
       return null;
@@ -145,15 +197,9 @@ public class SchoolRosterFileHandler {
       filenameNoExtension = filenameNoExtension.substring(0, filenameNoExtension.indexOf("."));
     }
     
-    String rosterDirName = filenameNoExtension + "-" + System.currentTimeMillis();
+    String rosterDirName = filenameNoExtension + DIRECTORY_SEPARATOR + System.currentTimeMillis();
     Path uniqueUploadDir = schoolRosterDir.resolve(rosterDirName);
-    Path targetFile = uniqueUploadDir.resolve(filename);
     Files.createDirectories(uniqueUploadDir);
-    
-    // copy uploaded file to new unique directory
-    try (var out = Files.newOutputStream(targetFile)) {
-      out.write(rosterBytes);
-    }
     
     return uniqueUploadDir;
   }
