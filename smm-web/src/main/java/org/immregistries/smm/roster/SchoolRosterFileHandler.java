@@ -64,8 +64,16 @@ public class SchoolRosterFileHandler {
     String filename = path.getFileName().toString();
     Path rosterDir = createUniqueRosterDirectory(filename, workspace);
     
+    if (rosterDir == null) {
+      try (InputStream inputStream = Files.newInputStream(path)) {
+        LoadDetails details = handle(inputStream, filename, null);
+        Files.delete(path);
+        return details;
+      }
+    }
+    
     // copy scanned file to new unique directory
-    byte[] rosterBytes = Files.newInputStream(path).readAllBytes();
+    byte[] rosterBytes = Files.readAllBytes(path);
     Path targetFile = rosterDir.resolve(filename);
     try (var out = Files.newOutputStream(targetFile)) {
       out.write(rosterBytes);
@@ -82,6 +90,10 @@ public class SchoolRosterFileHandler {
    */
   public LoadDetails handleUploadedFile(InputStream inputStream, String filename) throws IOException {
     Path rosterDir = createUniqueRosterDirectory(filename, workspace);
+    
+    if (rosterDir == null) {
+      return handle(inputStream, filename, null);
+    }
     
     // copy uploaded file to new unique directory
     byte[] rosterBytes = inputStream.readAllBytes();
@@ -191,7 +203,11 @@ public class SchoolRosterFileHandler {
     }
     
     Path schoolRosterDir = createSchoolRosterDirectory(workspace);
+    if (schoolRosterDir == null) {
+      return null;
+    }
     
+
     String filenameNoExtension = filename;
     if (filenameNoExtension.contains(".")) {
       filenameNoExtension = filenameNoExtension.substring(0, filenameNoExtension.indexOf("."));
