@@ -172,7 +172,8 @@ public class SchoolRosterFileHandler {
       load.setAckPositive(ackAnalyzer.isPositive());
       
       boolean hasWarning = messageHasWarningErrSegment(load.getAck());
-      
+      load.setAckWarning(hasWarning);
+
       if (load.isAckPositive()) {
         lineDetails.addMessage(
           "HL7 sent and ACK was accepted"

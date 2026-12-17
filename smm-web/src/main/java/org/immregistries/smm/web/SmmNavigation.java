@@ -118,6 +118,7 @@ public final class SmmNavigation {
     
     add("/SchoolRosterServlet", "Scan and Upload", Area.SCHOOL_ROSTER, true);
     add("/SchoolRosterHistoryServlet", "History", Area.SCHOOL_ROSTER, true);
+    add("/SchoolRosterGettingStartedServlet", "Getting Started", Area.SCHOOL_ROSTER, true);
     
     add("/smm", "Message Mover", Area.ADMIN, true);
   }

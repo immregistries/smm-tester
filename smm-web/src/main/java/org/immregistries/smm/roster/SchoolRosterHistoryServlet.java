@@ -20,6 +20,7 @@ import java.util.Map.Entry;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.immregistries.smm.roster.model.LoadDetails;
+import org.immregistries.smm.roster.model.StudentLoad;
 import org.immregistries.smm.tester.ClientServlet;
 import org.immregistries.smm.web.auth.SmmSession;
 import org.immregistries.smm.web.auth.SmmUser;
@@ -38,8 +39,7 @@ public class SchoolRosterHistoryServlet extends ClientServlet {
     .registerModule(new JavaTimeModule())
     .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
     .enable(SerializationFeature.INDENT_OUTPUT);
-
-
+  
   private static final DateTimeFormatter LDF = DateTimeFormatter.ofPattern("yyyy-MM-dd");
   private static final DateTimeFormatter LDTF = DateTimeFormatter.ofPattern("h:mm a");
   
@@ -113,12 +113,17 @@ public class SchoolRosterHistoryServlet extends ClientServlet {
         <div class="aira-stack">
           <section class="aira-panel smm-accordion-panel">
             <div class="aira-panel__header">
-              <h2>
-                TITLE
-              </h2>
+              <div>
+                <h2>
+                  TITLE
+                </h2>
+                <p class="aira-field-help">UPLOADS_FOUND</p>
+              </div>
             </div>
             <div class="aira-panel__body">
-      """.replace("TITLE", dateEntry.getKey().format(LDF)));
+      """
+        .replace("TITLE", dateEntry.getKey().format(LDF))
+        .replace("UPLOADS_FOUND", dateEntry.getValue().size() + " upload" + (dateEntry.getValue().size() == 1 ? "" : "s")  + " found."));
 
       for (Entry<LocalDateTime, Path> timeEntry : dateEntry.getValue().entrySet()) {
         printLoadDetails(timeEntry.getKey(), timeEntry.getValue(), out);
@@ -232,7 +237,26 @@ public class SchoolRosterHistoryServlet extends ClientServlet {
       out.println("  <p><strong>Message Profile:</strong> " + escapeHtml(details.getMessageProfile().getFriendly()) + "</p>");
     }
     
-    out.println("  <p><strong>Successful Students Sent:</strong> " + details.getStudents().size() + "</p>");
+    out.println("  <p><strong>Acknowledged Students:</strong> " + details.getStudents().size() + "</p>");
+
+    int positive = 0;
+    int warned = 0;
+    int rejected = 0;
+    for (StudentLoad load : details.getStudentLoads()) {
+      if (load.isAckPositive()) {
+        positive++;
+        if (load.isAckWarning()) {
+          warned++;
+        }
+      } else {
+        rejected++;
+      }
+    }
+
+    out.println("  <p><strong>ACK Outcomes:</strong> "
+      + positive + " accepted, "
+      + warned + " with warnings, "
+      + rejected + " rejected</p>");
     
     out.println("  <div><strong>Overall Errors found:</strong>");
     if (!details.getOverallErrors().isEmpty()) {
@@ -246,10 +270,21 @@ public class SchoolRosterHistoryServlet extends ClientServlet {
     }
     out.println("  </div>");
     
-    int largestLineNumber =
-      Math.max(
-        Collections.max(details.getFileLoadDetails().keySet()),
-        Collections.max(details.getHl7Details().keySet()));
+    int fileLoadDetailsMaxLineNumber = 0;
+    try {
+      fileLoadDetailsMaxLineNumber = Collections.max(details.getFileLoadDetails().keySet());
+    } catch (Exception e) {
+      // ignore
+    }
+    
+    int hl7LoadDetailsMaxLineNumber = 0;
+    try {
+      hl7LoadDetailsMaxLineNumber = Collections.max(details.getHl7Details().keySet());
+    } catch (Exception e) {
+      // ignore
+    }
+    
+    int largestLineNumber = Math.max(fileLoadDetailsMaxLineNumber, hl7LoadDetailsMaxLineNumber);
     if (largestLineNumber > 0) {
       boolean foundError = false;
       out.println("  <div><strong>Line Item Errors found:</strong>");
@@ -367,7 +402,16 @@ public class SchoolRosterHistoryServlet extends ClientServlet {
           var open = panel.classList.toggle('is-open');
           header.setAttribute('aria-expanded', open ? 'true' : 'false');
           body.setAttribute('aria-hidden', open ? 'false' : 'true');
-          if (open) loadDetails();
+          if (open) {
+            var loadPanels = panel.querySelectorAll(':scope > .aira-panel__body > .smm-accordion-panel');
+            if (loadPanels.length === 1) {
+              var loadHeader = loadPanels[0].querySelector(':scope > .aira-panel__header');
+              if (loadHeader && !loadPanels[0].classList.contains('is-open')) {
+                loadHeader.click();
+              }
+            }
+            loadDetails();
+          }
         }
 
         header.addEventListener('click', toggle);

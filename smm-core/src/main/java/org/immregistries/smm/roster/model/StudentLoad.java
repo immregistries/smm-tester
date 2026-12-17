@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class StudentLoad implements Serializable {
-  private static final long serialVersionUID = -2059267387931320577L;
+  private static final long serialVersionUID = -2059267939897741950L;
   
   private Student student;
   private String vxu;
@@ -14,12 +14,13 @@ public class StudentLoad implements Serializable {
   private LocalDateTime created;
   private LocalDateTime sent;
   private boolean ackPositive;
+  private boolean ackWarning;
   
   @Override
   public int hashCode() {
-    return Objects.hash(ack, Boolean.valueOf(ackPositive), created, id, sent, student, vxu);
+    return Objects.hash(ack, ackPositive, ackWarning, created, id, sent, student, vxu);
   }
-
+  
   @Override
   public boolean equals(Object obj) {
     if (this == obj) {
@@ -32,9 +33,9 @@ public class StudentLoad implements Serializable {
       return false;
     }
     StudentLoad other = (StudentLoad) obj;
-    return
-      Objects.equals(ack, other.ack)
+    return Objects.equals(ack, other.ack)
       && ackPositive == other.ackPositive
+      && ackWarning == other.ackWarning
       && Objects.equals(created, other.created)
       && Objects.equals(id, other.id)
       && Objects.equals(sent, other.sent)
@@ -96,5 +97,13 @@ public class StudentLoad implements Serializable {
   
   public void setAckPositive(boolean ackPositive) {
     this.ackPositive = ackPositive;
+  }
+  
+  public boolean isAckWarning() {
+    return ackWarning;
+  }
+  
+  public void setAckWarning(boolean ackWarning) {
+    this.ackWarning = ackWarning;
   }
 }
