@@ -94,8 +94,8 @@ public class SchoolRosterFileHandlerTest {
   }
 
   private String validCsv() {
-    return "ID,First,Middle,Last,Grade\n"
-        + "student-123,Jane,Q,Doe,1\n";
+    return "School ID,District ID,Student ID,Grade,First,Middle,Last,Phone,Address,City,State,Zip,Sex\n"
+        + "school-1,district-1,student-123,1,Jane,Q,Doe,555-1234,123 Main St,Springfield,IL,62704,F\n";
   }
 
   private ByteArrayInputStream csvStream(String csv) {

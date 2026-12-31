@@ -2,7 +2,7 @@ package org.immregistries.smm.roster.model;
 
 public enum Grade {
   
-  PRE_KINDERGARTEN("Pre-K", "Pre-Kindergarten"),
+  PRE_KINDERGARTEN("PK", "Pre-Kindergarten"),
   KINDERGARTEN("K", "Kindergarten"),
   FIRST("1", "First grade"),
   SECOND("2", "Second grade"),
@@ -19,8 +19,8 @@ public enum Grade {
   UNGRADED("U", "Ungraded"),
   UNKNOWN("?", "Unknown");
   
-  private String code;
-  private String label;
+  private final String code;
+  private final String label;
   
   private Grade(String code, String label) {
     this.code = code;
@@ -32,6 +32,11 @@ public enum Grade {
   }
   
   public String getLabel() {
+    return label;
+  }
+  
+  @Override
+  public String toString() {
     return label;
   }
 }

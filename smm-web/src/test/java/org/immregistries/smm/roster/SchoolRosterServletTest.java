@@ -117,8 +117,9 @@ public class SchoolRosterServletTest {
     when(part.getHeader("content-disposition"))
         .thenReturn("form-data; name=\"file\"; filename=\"roster.csv\"");
     when(part.getInputStream()).thenReturn(new ByteArrayInputStream(
-        "ID,First,Middle,Last,Grade\nstudent-123,Jane,Q,Doe,1\n"
-            .getBytes(StandardCharsets.UTF_8)));
+        ("School ID,District ID,Student ID,Grade,First,Middle,Last,Phone,Address,City,State,Zip,Sex\n"
+            + "school-1,district-1,student-123,1,Jane,Q,Doe,555-1234,123 Main St,Springfield,IL,62704,F\n")
+                .getBytes(StandardCharsets.UTF_8)));
     when(request.getPart("file")).thenReturn(part);
     stubRequestAttributes(request, attributes);
 
