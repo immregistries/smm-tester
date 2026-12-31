@@ -28,26 +28,58 @@ public class SchoolRosterCsvLoader implements SchoolRosterLoader {
       List<String> headers = CsvReader.readValuesFromCsv(line);
       List<String> headerErrors = new ArrayList<>();
       
-      int idColumn = CsvReader.findPosition(COLUMN_ID, headers);
+      int schoolIdColumn = CsvReader.findPosition(COLUMN_SCHOOL_ID, headers);
+      int districtIdColumn = CsvReader.findPosition(COLUMN_DISTRICT_ID, headers);
+      int studentIdColumn = CsvReader.findPosition(COLUMN_STUDENT_ID, headers);
+      int gradeColumn = CsvReader.findPosition(COLUMN_GRADE, headers);
       int firstNameColumn = CsvReader.findPosition(COLUMN_FIRST_NAME, headers);
       int middleNameColumn = CsvReader.findPosition(COLUMN_MIDDLE_NAME, headers);
       int lastNameColumn = CsvReader.findPosition(COLUMN_LAST_NAME, headers);
-      int gradeColumn = CsvReader.findPosition(COLUMN_GRADE, headers);
+      int phoneColumn = CsvReader.findPosition(COLUMN_PHONE, headers);
+      int addressColumn = CsvReader.findPosition(COLUMN_ADDRESS, headers);
+      int cityColumn = CsvReader.findPosition(COLUMN_CITY, headers);
+      int stateColumn = CsvReader.findPosition(COLUMN_STATE, headers);
+      int zipColumn = CsvReader.findPosition(COLUMN_ZIP, headers);
+      int sexColumn = CsvReader.findPosition(COLUMN_SEX, headers);
       
-      if (idColumn == -1) {
-        headerErrors.add("Header line missing 'ID' column.");
+      if (schoolIdColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_SCHOOL_ID + "' column.");
       }
-      if (firstNameColumn == -1) {
-        headerErrors.add("Header line missing 'First' column.");
+      if (districtIdColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_DISTRICT_ID + "' column.");
       }
-      if (middleNameColumn == -1) {
-        headerErrors.add("Header line missing 'Middle' column.");
-      }
-      if (lastNameColumn == -1) {
-        headerErrors.add("Header line missing 'Last' column.");
+      if (studentIdColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_STUDENT_ID + "' column.");
       }
       if (gradeColumn == -1) {
-        headerErrors.add("Header line missing 'Grade' column.");
+        headerErrors.add("Header line missing '" + COLUMN_GRADE + "' column.");
+      }
+      if (firstNameColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_FIRST_NAME + "' column.");
+      }
+      if (middleNameColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_MIDDLE_NAME + "' column.");
+      }
+      if (lastNameColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_LAST_NAME + "' column.");
+      }
+      if (phoneColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_PHONE + "' column.");
+      }
+      if (addressColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_ADDRESS + "' column.");
+      }
+      if (cityColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_CITY + "' column.");
+      }
+      if (stateColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_STATE + "' column.");
+      }
+      if (zipColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_ZIP + "' column.");
+      }
+      if (sexColumn == -1) {
+        headerErrors.add("Header line missing '" + COLUMN_SEX + "' column.");
       }
       if (!headerErrors.isEmpty()) {
         details.setOverallErrors(headerErrors);
@@ -61,11 +93,19 @@ public class SchoolRosterCsvLoader implements SchoolRosterLoader {
         lineNumber++;
         List<String> values = CsvReader.readValuesFromCsv(line);
         Student student = new Student();
-        student.setId(CsvReader.readValue(idColumn, values));
+        student.setSchoolId(CsvReader.readValue(schoolIdColumn, values));
+        student.setDistrictId(CsvReader.readValue(districtIdColumn, values));
+        student.setStudentId(CsvReader.readValue(studentIdColumn, values));
+        student.setGrade(GradeDeterminer.determine(CsvReader.readValue(gradeColumn, values)));
         student.setFirstName(CsvReader.readValue(firstNameColumn, values));
         student.setMiddleName(CsvReader.readValue(middleNameColumn, values));
         student.setLastName(CsvReader.readValue(lastNameColumn, values));
-        student.setGrade(GradeDeterminer.determine(CsvReader.readValue(gradeColumn, values)));
+        student.setPhone(CsvReader.readValue(phoneColumn, values));
+        student.setAddress(CsvReader.readValue(addressColumn, values));
+        student.setCity(CsvReader.readValue(cityColumn, values));
+        student.setState(CsvReader.readValue(stateColumn, values));
+        student.setZip(CsvReader.readValue(zipColumn, values));
+        student.setSex(SexDeterminer.determine(CsvReader.readValue(sexColumn, values)));
         student.setLoadLine(lineNumber);
         
         List<String> lineErrors = StudentValidator.validate(student);
@@ -80,9 +120,11 @@ public class SchoolRosterCsvLoader implements SchoolRosterLoader {
               + (StringUtils.isNotBlank(student.getMiddleName()) ? (student.getMiddleName() + " ") : "")
               + student.getLastName()
               + " ["
-              + student.getId()
+              + student.getStudentId()
               + ", Grade: "
-              + student.getGrade()
+              + student.getGrade().toString()
+              + "; ID: "
+              + student.getStudentId()
               + "]."));
         } else {
           details.getFileLoadDetails().put(lineNumber, new LineDetails(lineErrors));

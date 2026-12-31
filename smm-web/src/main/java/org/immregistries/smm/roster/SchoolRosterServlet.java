@@ -169,7 +169,7 @@ public class SchoolRosterServlet extends ClientServlet {
                     id="file"
                     type="file"
                     name="PARAM_FILE"
-                    accept=".csv,text/csv">
+                    accept=".csv,text/csv" />
                 </div>
                 
                 <div class="aira-field">
@@ -207,18 +207,21 @@ public class SchoolRosterServlet extends ClientServlet {
              style="margin-top: 10px">
         """);
         
-        if (!details.getOverallErrors().isEmpty()) {
-          out.println("<p>File Errors</p><ul>");
-          for (String error : details.getOverallErrors()) {
-            out.println("<li>" + error + "</li>");
-          }
-          out.println("</ul>");
+        int fileLoadDetailsMaxLineNumber = 0;
+        try {
+          fileLoadDetailsMaxLineNumber = Collections.max(details.getFileLoadDetails().keySet());
+        } catch (Exception e) {
+          // ignore
         }
         
-        int largestLineNumber =
-          Math.max(
-            Collections.max(details.getFileLoadDetails().keySet()),
-            Collections.max(details.getHl7Details().keySet()));
+        int hl7LoadDetailsMaxLineNumber = 0;
+        try {
+          hl7LoadDetailsMaxLineNumber = Collections.max(details.getHl7Details().keySet());
+        } catch (Exception e) {
+          // ignore
+        }
+        
+        int largestLineNumber = Math.max(fileLoadDetailsMaxLineNumber, hl7LoadDetailsMaxLineNumber);
         
         if (largestLineNumber > 0) {
           out.println("<p>Load Information</p><ul>");
@@ -242,13 +245,15 @@ public class SchoolRosterServlet extends ClientServlet {
               }
             }
             
-            out.println("</ul>");
+            out.println("</li></ul>");
           }
           out.println("</ul>");
         }
         
         out.println("</div>");
       }
+    } catch (Exception e) {
+      e.printStackTrace();
     } finally {
       printHtmlFoot(out);
       out.close();

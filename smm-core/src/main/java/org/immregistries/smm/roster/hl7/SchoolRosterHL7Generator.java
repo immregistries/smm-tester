@@ -99,7 +99,7 @@ RXA|0|1|20261026||998^No vaccine administered^CVX|999||||||||||||||NA|A
       .replace("{{MSH-21}}", "Z22^CDCPHINVS")
       .replace("{{PID-3.1}}", "SMM-000001")
       .replace("{{PID-3.4}}", "EXAMPLE-SCHOOL-HEALTH")
-      .replace("{{PID-3.1}}", student.getId())
+      .replace("{{PID-3.1}}", student.getStudentId())
       .replace("{{PID-5.1}}", student.getLastName())
       .replace("{{PID-5.2}}", student.getFirstName())
       .replace("{{PID-5.3}}", student.getMiddleName());

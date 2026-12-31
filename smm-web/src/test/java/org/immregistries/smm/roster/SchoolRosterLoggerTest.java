@@ -96,7 +96,7 @@ public class SchoolRosterLoggerTest {
     details.setMessageProfile(MessageProfile.PROPOSED_WITH_GRADE);
 
     Student student = new Student();
-    student.setId("student-123");
+    student.setStudentId("student-123");
     student.setFirstName("Jane");
     student.setLastName("Doe");
     student.setLoadLine(2);

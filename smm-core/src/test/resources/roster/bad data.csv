@@ -1,7 +1,7 @@
-ID,First,Middle,Last,Grade
-100,,10,,,,
+School ID,District ID,Student ID,Grade,First,Middle,Last,Phone,Address,City,State,Zip,Sex
+school-1,district-1,100,10,,Alpha,First,,100 Main St,Springfield,IL,62704,M
 ,,
-102,,
+school-1,district-1,102,,Chris,
 a,
 ,
 

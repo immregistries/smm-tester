@@ -1,4 +1,4 @@
-IDs,Firsts,Middles,Lasts,Grades
-100,Greg,Alpha,First,10
-101,Nathan,Beta,Second,11
-102,Chris,Gamma,Third,12
+School IDs,Districts,IDs,Grades,Firsts,Middles,Lasts,Phones,Addresses,Cities,States,Zips,Sexes
+school-1,district-1,100,10,Greg,Alpha,First,555-0100,100 Main St,Springfield,IL,62704,M
+school-1,district-1,101,11,Nathan,Beta,Second,555-0101,101 Main St,Springfield,IL,62704,M
+school-1,district-1,102,12,Chris,Gamma,Third,555-0102,102 Main St,Springfield,IL,62704,F
